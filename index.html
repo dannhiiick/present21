@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ИС Кофейня «Встреча» — Презентация</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--espresso:#0f0600;
+--dark:#1a0a00;
+--brown:#2d1a0a;
+--mid:#4a2e14;
+--amber:#c8922a;
+--gold:#e8b84b;
+--cream:#f5e6c8;
+--light:#fdf6ec;
+--white:#fffef9;
+--text:#f0ddb8;
+--muted:#a07850;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--dark);color:var(--cream);font-family:'Crimson Text',Georgia,serif;overflow-x:hidden}
+
+/* ─── NAVBAR ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 3rem;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(15,6,0,.95),transparent)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold);letter-spacing:.05em}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;letter-spacing:.06em;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+
+/* ─── HERO ─── */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#three-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:700px;padding:2rem}
+.hero-badge{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--amber);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,6vw,5rem);font-weight:900;line-height:1.05;color:var(--white);margin-bottom:.5rem;opacity:0;animation:fadeUp .8s .5s forwards}
+.hero-title span{color:var(--gold)}
+.hero-subtitle{font-family:'Crimson Text',serif;font-size:clamp(1rem,2vw,1.3rem);color:var(--text);font-style:italic;margin-bottom:2.5rem;opacity:0;animation:fadeUp .8s .7s forwards}
+.hero-cta{display:inline-flex;gap:1rem;opacity:0;animation:fadeUp .8s .9s forwards}
+.btn-primary{background:var(--amber);color:var(--espresso);font-family:'Playfair Display',serif;font-weight:600;font-size:1rem;padding:.8rem 2rem;text-decoration:none;letter-spacing:.05em;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:all .3s}
+.btn-primary:hover{background:var(--gold);transform:translateY(-2px)}
+.btn-outline{border:1px solid rgba(200,146,42,.4);color:var(--amber);font-family:'Playfair Display',serif;font-size:1rem;padding:.8rem 2rem;text-decoration:none;letter-spacing:.05em;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:all .3s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:2;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.scroll-hint svg{animation:bounce 2s infinite}
+
+/* ─── SECTION BASE ─── */
+section{padding:7rem 0}
+.container{max-width:1100px;margin:0 auto;padding:0 3rem}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.2em;color:var(--amber);text-transform:uppercase;margin-bottom:1rem}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;color:var(--white);line-height:1.15;margin-bottom:1.5rem}
+.section-title em{color:var(--gold);font-style:normal}
+.section-desc{font-size:1.15rem;line-height:1.8;color:var(--text);max-width:600px}
+
+/* ─── DIVIDERS (SVG) ─── */
+.wave-divider{width:100%;overflow:hidden;line-height:0}
+.wave-divider svg{display:block;width:100%}
+
+/* ─── ABOUT ─── */
+#about{background:var(--espresso)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:4rem}
+.about-visual{position:relative}
+.problem-list{list-style:none;margin-top:2rem}
+.problem-list li{display:flex;align-items:flex-start;gap:1rem;padding:1rem 0;font-size:1.05rem;color:var(--text);line-height:1.6}
+.problem-list li + li{border-top:1px solid rgba(200,146,42,.12)}
+.p-icon{flex-shrink:0;margin-top:.15rem}
+
+/* ─── GOAL CARDS ─── */
+.goal-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;margin-top:2rem}
+.goal-card{padding:1.5rem;background:rgba(200,146,42,.06);position:relative;overflow:hidden}
+.goal-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber)}
+.goal-card-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:rgba(200,146,42,.15);line-height:1;margin-bottom:.5rem}
+.goal-card-text{font-size:.95rem;color:var(--text);line-height:1.6}
+
+/* ─── PROCESSES ─── */
+#processes{background:var(--dark)}
+.process-tabs{display:flex;gap:0;margin-top:3rem;overflow-x:auto}
+.tab{padding:.8rem 1.5rem;font-family:'Crimson Text',serif;font-size:1rem;color:var(--muted);cursor:pointer;transition:all .3s;white-space:nowrap;border-bottom:2px solid transparent}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover{color:var(--cream)}
+.process-panels{margin-top:3rem}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .4s ease}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+.panel-desc{font-size:1.1rem;line-height:1.8;color:var(--text);margin-bottom:2rem}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:1.5rem;padding:1rem 0;align-items:flex-start}
+.step + .step{border-top:1px solid rgba(200,146,42,.1)}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--amber);min-width:28px;margin-top:.2rem}
+.step-text{font-size:1rem;color:var(--text);line-height:1.6}
+.step-text strong{color:var(--cream);font-weight:600}
+
+/* ─── ARCHITECTURE ─── */
+#architecture{background:var(--espresso)}
+.arch-diagram{margin-top:4rem;position:relative}
+
+/* ─── ROLES ─── */
+#roles{background:var(--dark)}
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:4rem}
+.role-card{padding:2rem;text-align:center;position:relative}
+.role-icon{width:64px;height:64px;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center}
+.role-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--white);margin-bottom:.8rem}
+.role-desc{font-size:.95rem;color:var(--text);line-height:1.7;margin-bottom:1.2rem}
+.role-tags{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.tag{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.25rem .6rem;background:rgba(200,146,42,.1);color:var(--amber);letter-spacing:.05em}
+
+/* ─── TECH STACK ─── */
+#tech{background:var(--espresso)}
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:4rem}
+.tech-card{padding:1.8rem 1.5rem;text-align:center;transition:transform .3s}
+.tech-card:hover{transform:translateY(-4px)}
+.tech-icon{margin-bottom:1rem;display:flex;justify-content:center}
+.tech-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;color:var(--white);margin-bottom:.4rem}
+.tech-role{font-size:.85rem;color:var(--muted)}
+
+/* ─── METRICS ─── */
+#metrics{background:var(--dark);text-align:center}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:5rem}
+.metric{padding:2rem}
+.metric-num{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--gold);line-height:1;display:block;margin-bottom:.5rem}
+.metric-label{font-size:.9rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+
+/* ─── FOOTER ─── */
+footer{background:var(--espresso);padding:3rem;text-align:center;border-top:1px solid rgba(200,146,42,.1)}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold);margin-bottom:.8rem}
+.footer-text{font-size:.9rem;color:var(--muted)}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes steam{0%{opacity:.6;transform:translateY(0) scaleX(1)}100%{opacity:0;transform:translateY(-40px) scaleX(1.5)}}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ─── STEAM ANIMATION ─── */
+.steam-wrap{display:flex;gap:8px;justify-content:center;margin-top:1rem}
+.steam-line{width:2px;border-radius:4px;background:linear-gradient(to top,rgba(245,230,200,.3),transparent);animation:steam 2s infinite}
+.steam-line:nth-child(2){animation-delay:.4s;height:30px}
+.steam-line:nth-child(1){animation-delay:.2s;height:24px}
+.steam-line:nth-child(3){animation-delay:.6s;height:28px}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+.about-grid,.panel-grid{grid-template-columns:1fr}
+.goal-cards{grid-template-columns:1fr}
+.roles-grid{grid-template-columns:1fr}
+.tech-grid{grid-template-columns:repeat(2,1fr)}
+.metrics-grid{grid-template-columns:repeat(2,1fr)}
+nav{padding:1rem 1.5rem}
+.container{padding:0 1.5rem}
+.nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+<div class="nav-logo">☕ Кофейня «Встреча»</div>
+<ul class="nav-links">
+<li><a href="#about">О системе</a></li>
+<li><a href="#processes">Процессы</a></li>
+<li><a href="#architecture">Архитектура</a></li>
+<li><a href="#roles">Роли</a></li>
+<li><a href="#tech">Стек</a></li>
+</ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+<canvas id="three-canvas"></canvas>
+<div class="hero-content">
+<div class="hero-badge">Дипломная работа · ИС малого предприятия</div>
+<h1 class="hero-title">Информационная<br>система<br><span>«Встреча»</span></h1>
+<p class="hero-subtitle">Автоматизация бизнес-процессов кофейни — от приёма заказа до аналитики продаж</p>
+<div class="hero-cta">
+<a href="#about" class="btn-primary">Узнать подробнее</a>
+<a href="#processes" class="btn-outline">Бизнес-процессы</a>
+</div>
+</div>
+<div class="scroll-hint">
+<svg width="24" height="36" viewBox="0 0 24 36" fill="none"><rect x="1" y="1" width="22" height="34" rx="11" stroke="rgba(200,146,42,0.5)" stroke-width="1.5"/><circle cx="12" cy="10" r="3" fill="var(--amber)"><animate attributeName="cy" from="10" to="24" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" from="1" to="0" dur="1.5s" repeatCount="indefinite"/></circle></svg>
+</div>
+</section>
+
+<!-- WAVE DIVIDER -->
+<div class="wave-divider">
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+<path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="var(--espresso)"/>
+</svg>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+<div class="container">
+<div class="about-grid">
+<div class="reveal">
+<div class="section-label">01 — Контекст</div>
+<h2 class="section-title">Кофейня с&nbsp;проблемами <em>«как есть»</em></h2>
+<p class="section-desc">Малое предприятие работает в условиях ручного труда, разрозненных данных и высокого риска потерь. Система призвана это изменить.</p>
+<ul class="problem-list">
+<li>
+<span class="p-icon">
+<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><path d="M10 6v5M10 14h.01" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg>
+</span>
+<span>Высокая доля ручного труда при обработке заявок и формировании отчётов</span>
+</li>
+<li>
+<span class="p-icon">
+<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><path d="M10 6v5M10 14h.01" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg>
+</span>
+<span>Отсутствие единой БД — данные в разрозненных Excel-файлах</span>
+</li>
+<li>
+<span class="p-icon">
+<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><path d="M10 6v5M10 14h.01" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg>
+</span>
+<span>Длительное согласование документов и задержки отчётности</span>
+</li>
+<li>
+<span class="p-icon">
+<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><path d="M10 6v5M10 14h.01" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg>
+</span>
+<span>Риск потери клиентских данных из-за человеческого фактора</span>
+</li>
+</ul>
+</div>
+<div class="reveal">
+<div class="section-label">Цели системы</div>
+<div class="goal-cards">
+<div class="goal-card">
+<div class="goal-card-num">01</div>
+<div class="goal-card-text">Автоматизация приёма и обработки заказов с проверкой склада</div>
+</div>
+<div class="goal-card">
+<div class="goal-card-num">02</div>
+<div class="goal-card-text">CRM — единая база клиентов, история коммуникаций, уведомления</div>
+</div>
+<div class="goal-card">
+<div class="goal-card-num">03</div>
+<div class="goal-card-text">Складской учёт: оприходование, списание, контроль остатков</div>
+</div>
+<div class="goal-card">
+<div class="goal-card-num">04</div>
+<div class="goal-card-text">Аналитика продаж и рентабельности по заданным критериям</div>
+</div>
+</div>
+<!-- SVG illustration: coffee cup -->
+<div style="text-align:center;margin-top:3rem">
+<svg width="160" height="140" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg" style="animation:float 4s ease-in-out infinite">
+<ellipse cx="80" cy="105" rx="52" ry="10" fill="rgba(200,146,42,0.12)"/>
+<path d="M32 60 Q28 80 38 95 Q55 115 80 115 Q105 115 122 95 Q132 80 128 60 Z" fill="var(--brown)" stroke="var(--amber)" stroke-width="1.5" fill-opacity="0.9"/>
+<ellipse cx="80" cy="60" rx="48" ry="14" fill="var(--mid)" stroke="var(--amber)" stroke-width="1.5"/>
+<ellipse cx="80" cy="60" rx="42" ry="11" fill="#2d1200"/>
+<ellipse cx="80" cy="60" rx="30" ry="7" fill="#1a0800" fill-opacity="0.8"/>
+<path d="M128 70 Q150 70 150 82 Q150 94 128 90" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="80" cy="116" rx="55" ry="8" fill="var(--amber)" fill-opacity="0.15"/>
+<path d="M63 42 Q61 28 65 14" stroke="rgba(245,230,200,0.25)" stroke-width="2" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0,0;-4,0;0,0" dur="3s" repeatCount="indefinite"/></path>
+<path d="M80 40 Q78 24 82 8" stroke="rgba(245,230,200,0.2)" stroke-width="2" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0,0;4,0;0,0" dur="2.5s" repeatCount="indefinite"/></path>
+<path d="M97 42 Q99 26 95 12" stroke="rgba(245,230,200,0.25)" stroke-width="2" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0,0;-3,0;0,0" dur="3.5s" repeatCount="indefinite"/></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- WAVE DIVIDER -->
+<div class="wave-divider" style="transform:rotate(180deg)">
+<svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="50">
+<path d="M0,25 C360,50 720,0 1080,25 C1260,37.5 1380,12.5 1440,25 L1440,50 L0,50 Z" fill="var(--dark)"/>
+</svg>
+</div>
+
+<!-- PROCESSES -->
+<section id="processes">
+<div class="container">
+<div class="reveal">
+<div class="section-label">02 — Бизнес-процессы</div>
+<h2 class="section-title">Алгоритмы <em>автоматизации</em></h2>
+<p class="section-desc">Четыре ключевых процесса, формализованных и переведённых в алгоритмическое обеспечение ИС.</p>
+</div>
+<div class="process-tabs reveal">
+<div class="tab active" onclick="switchTab(0)">Управление заказами</div>
+<div class="tab" onclick="switchTab(1)">CRM / Клиенты</div>
+<div class="tab" onclick="switchTab(2)">Склад</div>
+<div class="tab" onclick="switchTab(3)">Аналитика</div>
+</div>
+<div class="process-panels">
+
+<!-- PANEL 0: Orders -->
+<div class="panel active" id="panel-0">
+<div class="panel-grid">
+<div>
+<p class="panel-desc">Алгоритм маршрутизации входящих заявок с проверкой наличия позиций на складе, расчётом стоимости и резервированием.</p>
+<div class="steps">
+<div class="step"><span class="step-num">01</span><span class="step-text"><strong>Приём заявки</strong> — клиент оформляет заказ через интерфейс</span></div>
+<div class="step"><span class="step-num">02</span><span class="step-text"><strong>Проверка склада</strong> — система верифицирует наличие всех позиций</span></div>
+<div class="step"><span class="step-num">03</span><span class="step-text"><strong>Расчёт стоимости</strong> — применяется система скидок и программа лояльности</span></div>
+<div class="step"><span class="step-num">04</span><span class="step-text"><strong>Резервирование</strong> — позиции блокируются под заказ</span></div>
+<div class="step"><span class="step-num">05</span><span class="step-text"><strong>Уведомление</strong> — клиент получает статус заказа</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center">
+<!-- Flow SVG -->
+<svg width="280" height="420" viewBox="0 0 280 420" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 2L8 5L2 8" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<!-- Nodes -->
+<g><rect x="60" y="20" width="160" height="44" rx="6" fill="rgba(200,146,42,0.15)" stroke="var(--amber)" stroke-width="1"/><text x="140" y="44" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="14">Заявка клиента</text></g>
+<line x1="140" y1="64" x2="140" y2="90" stroke="var(--amber)" stroke-width="1" marker-end="url(#arr1)"/>
+<!-- Diamond -->
+<polygon points="140,90 200,126 140,162 80,126" fill="rgba(42,100,200,0.1)" stroke="rgba(120,160,255,0.5)" stroke-width="1"/>
+<text x="140" y="122" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="12">Склад?</text>
+<text x="140" y="136" text-anchor="middle" fill="var(--muted)" font-family="Crimson Text,serif" font-size="11">наличие</text>
+<!-- Yes path -->
+<line x1="140" y1="162" x2="140" y2="190" stroke="rgba(120,200,120,0.6)" stroke-width="1" marker-end="url(#arr1)"/>
+<text x="148" y="180" fill="rgba(120,200,120,0.8)" font-family="JetBrains Mono,monospace" font-size="10">да</text>
+<g><rect x="60" y="190" width="160" height="44" rx="6" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><text x="140" y="214" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Расчёт стоимости</text></g>
+<line x1="140" y1="234" x2="140" y2="262" stroke="var(--amber)" stroke-width="1" marker-end="url(#arr1)"/>
+<g><rect x="60" y="262" width="160" height="44" rx="6" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.4)" stroke-width="1"/><text x="140" y="286" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Резервирование</text></g>
+<line x1="140" y1="306" x2="140" y2="334" stroke="var(--amber)" stroke-width="1" marker-end="url(#arr1)"/>
+<g><rect x="60" y="334" width="160" height="44" rx="6" fill="rgba(200,200,100,0.1)" stroke="rgba(200,200,100,0.4)" stroke-width="1"/><text x="140" y="358" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Уведомление</text></g>
+<!-- No path -->
+<line x1="80" y1="126" x2="20" y2="126" stroke="rgba(220,80,80,0.6)" stroke-width="1"/>
+<line x1="20" y1="126" x2="20" y2="380" stroke="rgba(220,80,80,0.6)" stroke-width="1"/>
+<line x1="20" y1="380" x2="60" y2="380" stroke="rgba(220,80,80,0.6)" stroke-width="1" marker-end="url(#arr1)"/>
+<text x="8" y="260" fill="rgba(220,80,80,0.8)" font-family="JetBrains Mono,monospace" font-size="10" transform="rotate(-90,8,260)">отказ / уведомление</text>
+<g><rect x="60" y="358" width="160" height="44" rx="6" fill="rgba(220,80,80,0.1)" stroke="rgba(220,80,80,0.3)" stroke-width="1"/><text x="140" y="382" text-anchor="middle" fill="rgba(220,130,130,1)" font-family="Crimson Text,serif" font-size="13">Отказ клиенту</text></g>
+</svg>
+</div>
+</div>
+</div>
+
+<!-- PANEL 1: CRM -->
+<div class="panel" id="panel-1">
+<div class="panel-grid">
+<div>
+<p class="panel-desc">Модуль взаимодействия с клиентами: регистрация, ведение истории коммуникаций, автоматические уведомления по событиям.</p>
+<div class="steps">
+<div class="step"><span class="step-num">01</span><span class="step-text"><strong>Регистрация контрагента</strong> — ввод данных клиента в систему</span></div>
+<div class="step"><span class="step-num">02</span><span class="step-text"><strong>История коммуникаций</strong> — все заказы, обращения, предпочтения</span></div>
+<div class="step"><span class="step-num">03</span><span class="step-text"><strong>Программа лояльности</strong> — накопительная система бонусов</span></div>
+<div class="step"><span class="step-num">04</span><span class="step-text"><strong>Push-уведомления</strong> — статус заказа, акции, напоминания</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center">
+<svg width="280" height="320" viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg">
+<!-- CRM diagram: concentric circles -->
+<circle cx="140" cy="160" r="120" fill="none" stroke="rgba(200,146,42,0.08)" stroke-width="1"/>
+<circle cx="140" cy="160" r="85" fill="none" stroke="rgba(200,146,42,0.12)" stroke-width="1"/>
+<circle cx="140" cy="160" r="50" fill="rgba(200,146,42,0.08)" stroke="rgba(200,146,42,0.3)" stroke-width="1"/>
+<text x="140" y="155" text-anchor="middle" fill="var(--gold)" font-family="Playfair Display,serif" font-size="13" font-weight="600">Клиент</text>
+<text x="140" y="172" text-anchor="middle" fill="var(--muted)" font-family="Crimson Text,serif" font-size="11">CRM-профиль</text>
+<!-- Satellite nodes -->
+<g><rect x="10" y="74" width="80" height="34" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/><text x="50" y="93" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">История</text></g>
+<line x1="90" y1="91" x2="100" y2="130" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+<g><rect x="190" y="74" width="82" height="34" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/><text x="231" y="93" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Программа</text></g>
+<line x1="190" y1="91" x2="180" y2="130" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+<g><rect x="10" y="218" width="80" height="34" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/><text x="50" y="237" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Заказы</text></g>
+<line x1="88" y1="218" x2="100" y2="192" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+<g><rect x="190" y="218" width="82" height="34" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/><text x="231" y="237" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Уведомления</text></g>
+<line x1="192" y1="218" x2="180" y2="192" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+</svg>
+</div>
+</div>
+</div>
+
+<!-- PANEL 2: Warehouse -->
+<div class="panel" id="panel-2">
+<div class="panel-grid">
+<div>
+<p class="panel-desc">Складской учёт: контроль остатков, оприходование поставок, автоматическое списание при выполнении заказов и оповещение при критических уровнях.</p>
+<div class="steps">
+<div class="step"><span class="step-num">01</span><span class="step-text"><strong>Оприходование</strong> — приход новых позиций от поставщиков</span></div>
+<div class="step"><span class="step-num">02</span><span class="step-text"><strong>Списание</strong> — автоматическое при выполнении заказа</span></div>
+<div class="step"><span class="step-num">03</span><span class="step-text"><strong>Контроль остатков</strong> — мониторинг критических уровней</span></div>
+<div class="step"><span class="step-num">04</span><span class="step-text"><strong>Оповещение</strong> — уведомление менеджера при недостатке</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center">
+<svg width="260" height="300" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+<!-- Warehouse shelves visual -->
+<rect x="20" y="40" width="220" height="16" rx="3" fill="var(--mid)" stroke="var(--amber)" stroke-width="0.8"/>
+<rect x="20" y="120" width="220" height="16" rx="3" fill="var(--mid)" stroke="var(--amber)" stroke-width="0.8"/>
+<rect x="20" y="200" width="220" height="16" rx="3" fill="var(--mid)" stroke="var(--amber)" stroke-width="0.8"/>
+<!-- Items on shelf 1 -->
+<rect x="30" y="20" width="28" height="20" rx="2" fill="rgba(200,146,42,0.6)"/>
+<rect x="65" y="20" width="28" height="20" rx="2" fill="rgba(200,146,42,0.6)"/>
+<rect x="100" y="20" width="28" height="20" rx="2" fill="rgba(200,146,42,0.6)"/>
+<rect x="135" y="20" width="28" height="20" rx="2" fill="rgba(200,146,42,0.6)"/>
+<rect x="170" y="20" width="28" height="20" rx="2" fill="rgba(200,146,42,0.6)"/>
+<text x="130" y="15" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Кофе · 145 кг</text>
+<!-- Items on shelf 2 (partial - low stock) -->
+<rect x="30" y="100" width="28" height="20" rx="2" fill="rgba(200,80,80,0.5)"/>
+<rect x="65" y="100" width="28" height="20" rx="2" fill="rgba(200,80,80,0.5)"/>
+<text x="130" y="95" text-anchor="middle" fill="rgba(220,80,80,0.8)" font-family="JetBrains Mono,monospace" font-size="9">Молоко · 4 л ⚠</text>
+<!-- Items on shelf 3 -->
+<rect x="30" y="180" width="28" height="20" rx="2" fill="rgba(100,150,200,0.5)"/>
+<rect x="65" y="180" width="28" height="20" rx="2" fill="rgba(100,150,200,0.5)"/>
+<rect x="100" y="180" width="28" height="20" rx="2" fill="rgba(100,150,200,0.5)"/>
+<text x="130" y="175" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Стаканы · 320 шт</text>
+<!-- Alert box -->
+<rect x="20" y="240" width="220" height="40" rx="4" fill="rgba(220,80,80,0.08)" stroke="rgba(220,80,80,0.3)" stroke-width="0.8"/>
+<text x="130" y="256" text-anchor="middle" fill="rgba(220,130,130,1)" font-family="Crimson Text,serif" font-size="12">⚠ Критический остаток</text>
+<text x="130" y="272" text-anchor="middle" fill="rgba(220,130,130,0.7)" font-family="JetBrains Mono,monospace" font-size="10">Молоко: 4 л (мин: 20 л)</text>
+</svg>
+</div>
+</div>
+</div>
+
+<!-- PANEL 3: Analytics -->
+<div class="panel" id="panel-3">
+<div class="panel-grid">
+<div>
+<p class="panel-desc">Модуль аналитики: автоматическое формирование отчётов по заданным критериям, расчёт рентабельности, визуализация метрик продаж.</p>
+<div class="steps">
+<div class="step"><span class="step-num">01</span><span class="step-text"><strong>Выбор периода</strong> — фильтрация данных по временному диапазону</span></div>
+<div class="step"><span class="step-num">02</span><span class="step-text"><strong>Сбор метрик</strong> — выручка, количество заказов, средний чек</span></div>
+<div class="step"><span class="step-num">03</span><span class="step-text"><strong>Рентабельность</strong> — расчёт маржи с учётом себестоимости</span></div>
+<div class="step"><span class="step-num">04</span><span class="step-text"><strong>Экспорт</strong> — формирование отчёта для руководителя</span></div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center">
+<svg width="260" height="260" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+<!-- Bar chart -->
+<text x="130" y="16" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Выручка · тыс. ₽</text>
+<!-- Axes -->
+<line x1="30" y1="200" x2="240" y2="200" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+<line x1="30" y1="30" x2="30" y2="200" stroke="rgba(200,146,42,0.3)" stroke-width="0.8"/>
+<!-- Bars with animation hints -->
+<rect x="46" y="120" width="24" height="80" rx="2" fill="rgba(200,146,42,0.4)"><animate attributeName="height" from="0" to="80" dur="1s" begin="0.2s" fill="freeze"/><animate attributeName="y" from="200" to="120" dur="1s" begin="0.2s" fill="freeze"/></rect>
+<rect x="82" y="80" width="24" height="120" rx="2" fill="rgba(200,146,42,0.55)"><animate attributeName="height" from="0" to="120" dur="1s" begin="0.4s" fill="freeze"/><animate attributeName="y" from="200" to="80" dur="1s" begin="0.4s" fill="freeze"/></rect>
+<rect x="118" y="100" width="24" height="100" rx="2" fill="rgba(200,146,42,0.4)"><animate attributeName="height" from="0" to="100" dur="1s" begin="0.6s" fill="freeze"/><animate attributeName="y" from="200" to="100" dur="1s" begin="0.6s" fill="freeze"/></rect>
+<rect x="154" y="60" width="24" height="140" rx="2" fill="rgba(200,146,42,0.7)"><animate attributeName="height" from="0" to="140" dur="1s" begin="0.8s" fill="freeze"/><animate attributeName="y" from="200" to="60" dur="1s" begin="0.8s" fill="freeze"/></rect>
+<rect x="190" y="40" width="24" height="160" rx="2" fill="var(--amber)"><animate attributeName="height" from="0" to="160" dur="1s" begin="1s" fill="freeze"/><animate attributeName="y" from="200" to="40" dur="1s" begin="1s" fill="freeze"/></rect>
+<!-- Month labels -->
+<text x="58" y="215" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Янв</text>
+<text x="94" y="215" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Фев</text>
+<text x="130" y="215" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Мар</text>
+<text x="166" y="215" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Апр</text>
+<text x="202" y="215" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="9">Май</text>
+<!-- Trend line -->
+<polyline points="58,120 94,80 130,100 166,60 202,40" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="4,3"/>
+</svg>
+</div>
+</div>
+</div>
+
+</div><!-- process-panels -->
+</div>
+</section>
+
+<!-- WAVE -->
+<div class="wave-divider">
+<svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="50">
+<path d="M0,0 C480,50 960,0 1440,50 L1440,50 L0,50 Z" fill="var(--espresso)"/>
+</svg>
+</div>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+<div class="container">
+<div class="reveal">
+<div class="section-label">03 — Архитектура</div>
+<h2 class="section-title">Клиент-серверная <em>архитектура</em></h2>
+<p class="section-desc">Трёхуровневая веб-система с разграничением ролей, реляционной БД и защитой персональных данных.</p>
+</div>
+<div class="arch-diagram reveal">
+<!-- Large architecture SVG -->
+<svg width="100%" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" style="max-width:900px;margin:0 auto;display:block">
+<defs>
+<marker id="arch-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path d="M2 2L8 5L2 8" fill="none" stroke="rgba(200,146,42,0.6)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- CLIENT LAYER -->
+<text x="450" y="30" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="3">КЛИЕНТСКИЙ СЛОЙ</text>
+<rect x="20" y="44" width="860" height="80" rx="8" fill="rgba(200,146,42,0.04)" stroke="rgba(200,146,42,0.12)" stroke-width="0.8"/>
+<!-- User icons -->
+<g transform="translate(70,84)">
+<rect x="-40" y="-28" width="80" height="56" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.2)" stroke-width="0.8"/>
+<circle cx="0" cy="-8" r="10" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<path d="M-12,8 Q-12,18 0,18 Q12,18 12,8" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<text y="38" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Менеджер</text>
+</g>
+<g transform="translate(200,84)">
+<rect x="-45" y="-28" width="90" height="56" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.2)" stroke-width="0.8"/>
+<circle cx="0" cy="-8" r="10" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<path d="M-12,8 Q-12,18 0,18 Q12,18 12,8" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<path d="M12,-8 Q24,-8 24,2" fill="none" stroke="var(--amber)" stroke-width="0.8" stroke-dasharray="2,2"/>
+<text y="38" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Руководитель</text>
+</g>
+<g transform="translate(340,84)">
+<rect x="-44" y="-28" width="88" height="56" rx="4" fill="rgba(200,146,42,0.1)" stroke="rgba(200,146,42,0.2)" stroke-width="0.8"/>
+<circle cx="0" cy="-8" r="10" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<path d="M-12,8 Q-12,18 0,18 Q12,18 12,8" fill="none" stroke="var(--amber)" stroke-width="1"/>
+<text y="38" text-anchor="middle" fill="var(--text)" font-family="Crimson Text,serif" font-size="11">Администратор</text>
+</g>
+
+<!-- Browser labels -->
+<rect x="480" y="56" width="160" height="68" rx="6" fill="rgba(100,150,220,0.08)" stroke="rgba(100,150,220,0.2)" stroke-width="0.8"/>
+<text x="560" y="80" text-anchor="middle" fill="rgba(130,170,255,0.9)" font-family="Crimson Text,serif" font-size="13">Веб-браузер</text>
+<text x="560" y="96" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">React + TypeScript</text>
+<text x="560" y="112" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">CSS Modules</text>
+
+<rect x="660" y="56" width="180" height="68" rx="6" fill="rgba(100,200,150,0.06)" stroke="rgba(100,200,150,0.18)" stroke-width="0.8"/>
+<text x="750" y="80" text-anchor="middle" fill="rgba(130,220,170,0.9)" font-family="Crimson Text,serif" font-size="13">Мобильное</text>
+<text x="750" y="96" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">Адаптивный</text>
+<text x="750" y="112" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">интерфейс</text>
+
+<!-- Arrows down -->
+<line x1="450" y1="124" x2="450" y2="160" stroke="rgba(200,146,42,0.4)" stroke-width="1" marker-end="url(#arch-arr)"/>
+
+<!-- SERVER LAYER -->
+<text x="450" y="178" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="3">СЕРВЕРНЫЙ СЛОЙ</text>
+<rect x="20" y="192" width="860" height="80" rx="8" fill="rgba(200,146,42,0.04)" stroke="rgba(200,146,42,0.12)" stroke-width="0.8"/>
+
+<rect x="40" y="206" width="190" height="52" rx="5" fill="rgba(200,146,42,0.12)" stroke="rgba(200,146,42,0.35)" stroke-width="0.8"/>
+<text x="135" y="228" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">REST API</text>
+<text x="135" y="244" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">Python / FastAPI</text>
+
+<rect x="250" y="206" width="190" height="52" rx="5" fill="rgba(200,146,42,0.12)" stroke="rgba(200,146,42,0.35)" stroke-width="0.8"/>
+<text x="345" y="228" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Бизнес-логика</text>
+<text x="345" y="244" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">Алгоритмы + правила</text>
+
+<rect x="460" y="206" width="190" height="52" rx="5" fill="rgba(200,146,42,0.12)" stroke="rgba(200,146,42,0.35)" stroke-width="0.8"/>
+<text x="555" y="228" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Аутентификация</text>
+<text x="555" y="244" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">JWT + RBAC</text>
+
+<rect x="670" y="206" width="190" height="52" rx="5" fill="rgba(200,146,42,0.12)" stroke="rgba(200,146,42,0.35)" stroke-width="0.8"/>
+<text x="765" y="228" text-anchor="middle" fill="var(--cream)" font-family="Crimson Text,serif" font-size="13">Уведомления</text>
+<text x="765" y="244" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">Email / Push</text>
+
+<!-- Arrows down -->
+<line x1="450" y1="272" x2="450" y2="308" stroke="rgba(200,146,42,0.4)" stroke-width="1" marker-end="url(#arch-arr)"/>
+
+<!-- DATA LAYER -->
+<text x="450" y="326" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="3">СЛОЙ ДАННЫХ</text>
+<rect x="20" y="340" width="860" height="80" rx="8" fill="rgba(200,146,42,0.04)" stroke="rgba(200,146,42,0.12)" stroke-width="0.8"/>
+
+<rect x="60" y="355" width="230" height="52" rx="5" fill="rgba(80,120,200,0.12)" stroke="rgba(80,120,200,0.3)" stroke-width="0.8"/>
+<text x="175" y="377" text-anchor="middle" fill="rgba(150,180,255,0.9)" font-family="Crimson Text,serif" font-size="13">Реляционная БД</text>
+<text x="175" y="393" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">PostgreSQL</text>
+
+<rect x="335" y="355" width="230" height="52" rx="5" fill="rgba(80,180,120,0.1)" stroke="rgba(80,180,120,0.25)" stroke-width="0.8"/>
+<text x="450" y="377" text-anchor="middle" fill="rgba(130,220,160,0.9)" font-family="Crimson Text,serif" font-size="13">ORM / Migrations</text>
+<text x="450" y="393" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">SQLAlchemy / Alembic</text>
+
+<rect x="610" y="355" width="230" height="52" rx="5" fill="rgba(200,80,80,0.08)" stroke="rgba(200,80,80,0.2)" stroke-width="0.8"/>
+<text x="725" y="377" text-anchor="middle" fill="rgba(255,150,130,0.9)" font-family="Crimson Text,serif" font-size="13">Шифрование</text>
+<text x="725" y="393" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono,monospace" font-size="10">AES-256 / SSL/TLS</text>
+
+<!-- Powered label -->
+<text x="450" y="448" text-anchor="middle" fill="rgba(200,146,42,0.25)" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="2">RENDER.COM · DOCKER · CI/CD</text>
+</svg>
+</div>
+</div>
+</section>
+
+<!-- ROLES -->
+<section id="roles">
+<div class="container">
+<div class="reveal">
+<div class="section-label">04 — Ролевая модель</div>
+<h2 class="section-title">Три роли — <em>одна система</em></h2>
+<p class="section-desc">Разграничение прав доступа на основе RBAC. Каждый пользователь видит только свои инструменты.</p>
+</div>
+<div class="roles-grid">
+<!-- Manager -->
+<div class="role-card reveal">
+<div class="role-icon">
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<circle cx="32" cy="32" r="30" fill="rgba(200,146,42,0.08)" stroke="rgba(200,146,42,0.3)" stroke-width="1"/>
+<circle cx="32" cy="22" r="10" fill="none" stroke="var(--amber)" stroke-width="1.5"/>
+<path d="M14,50 Q14,36 32,36 Q50,36 50,50" fill="none" stroke="var(--amber)" stroke-width="1.5"/>
+<!-- laptop icon -->
+<rect x="22" y="42" width="20" height="13" rx="2" fill="none" stroke="rgba(200,146,42,0.5)" stroke-width="1"/>
+<line x1="19" y1="55" x2="45" y2="55" stroke="rgba(200,146,42,0.5)" stroke-width="1"/>
+</svg>
+</div>
+<div class="role-title">Менеджер</div>
+<p class="role-desc">Обрабатывает заказы, ведёт клиентскую базу, контролирует склад в режиме реального времени.</p>
+<div class="role-tags">
+<span class="tag">Заказы</span>
+<span class="tag">CRM</span>
+<span class="tag">Склад</span>
+<span class="tag">Уведомления</span>
+</div>
+</div>
+<!-- Director -->
+<div class="role-card reveal">
+<div class="role-icon">
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<circle cx="32" cy="32" r="30" fill="rgba(232,184,75,0.08)" stroke="rgba(232,184,75,0.35)" stroke-width="1"/>
+<circle cx="32" cy="22" r="10" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+<path d="M14,50 Q14,36 32,36 Q50,36 50,50" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+<!-- chart icon -->
+<rect x="24" y="40" width="4" height="10" fill="rgba(232,184,75,0.5)" rx="1"/>
+<rect x="30" y="36" width="4" height="14" fill="rgba(232,184,75,0.7)" rx="1"/>
+<rect x="36" y="43" width="4" height="7" fill="rgba(232,184,75,0.5)" rx="1"/>
+</svg>
+</div>
+<div class="role-title">Руководитель</div>
+<p class="role-desc">Получает аналитические отчёты, контролирует KPI, принимает управленческие решения на основе данных.</p>
+<div class="role-tags">
+<span class="tag">Аналитика</span>
+<span class="tag">Отчёты</span>
+<span class="tag">KPI</span>
+<span class="tag">Только чтение</span>
+</div>
+</div>
+<!-- Admin -->
+<div class="role-card reveal">
+<div class="role-icon">
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<circle cx="32" cy="32" r="30" fill="rgba(100,180,220,0.06)" stroke="rgba(100,180,220,0.25)" stroke-width="1"/>
+<circle cx="32" cy="22" r="10" fill="none" stroke="rgba(130,190,240,0.8)" stroke-width="1.5"/>
+<path d="M14,50 Q14,36 32,36 Q50,36 50,50" fill="none" stroke="rgba(130,190,240,0.8)" stroke-width="1.5"/>
+<!-- gear icon -->
+<circle cx="32" cy="48" r="6" fill="none" stroke="rgba(130,190,240,0.6)" stroke-width="1"/>
+<circle cx="32" cy="48" r="2" fill="rgba(130,190,240,0.4)"/>
+<line x1="32" y1="40" x2="32" y2="42" stroke="rgba(130,190,240,0.6)" stroke-width="1.5"/>
+<line x1="32" y1="54" x2="32" y2="56" stroke="rgba(130,190,240,0.6)" stroke-width="1.5"/>
+<line x1="24" y1="48" x2="26" y2="48" stroke="rgba(130,190,240,0.6)" stroke-width="1.5"/>
+<line x1="38" y1="48" x2="40" y2="48" stroke="rgba(130,190,240,0.6)" stroke-width="1.5"/>
+</svg>
+</div>
+<div class="role-title">Администратор</div>
+<p class="role-desc">Управляет пользователями, настраивает справочники, имеет полный доступ ко всем модулям системы.</p>
+<div class="role-tags">
+<span class="tag">Пользователи</span>
+<span class="tag">Справочники</span>
+<span class="tag">Настройки</span>
+<span class="tag">Полный доступ</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- WAVE -->
+<div class="wave-divider">
+<svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="50">
+<path d="M0,50 C360,0 720,50 1080,0 C1260,25 1380,0 1440,50 L1440,0 L0,0 Z" fill="var(--espresso)"/>
+</svg>
+</div>
+
+<!-- TECH STACK -->
+<section id="tech">
+<div class="container">
+<div class="reveal">
+<div class="section-label">05 — Стек технологий</div>
+<h2 class="section-title">Современный <em>технологический стек</em></h2>
+<p class="section-desc">Выбранные технологии обеспечивают масштабируемость, производительность и простоту сопровождения системы.</p>
+</div>
+<div class="tech-grid">
+<!-- Frontend -->
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<circle cx="24" cy="24" r="8" fill="none" stroke="rgba(100,180,255,0.7)" stroke-width="1.5"/>
+<ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="rgba(100,180,255,0.4)" stroke-width="1" transform="rotate(0)"/>
+<ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="rgba(100,180,255,0.4)" stroke-width="1" transform="rotate(60,24,24)"/>
+<ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="rgba(100,180,255,0.4)" stroke-width="1" transform="rotate(-60,24,24)"/>
+</svg>
+</div>
+<div class="tech-name">React + TypeScript</div>
+<div class="tech-role">Frontend-фреймворк</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- Python snake-like icon -->
+<path d="M24,6 Q14,6 14,16 L14,22 Q14,26 18,26 L30,26 Q34,26 34,30 L34,36 Q34,42 24,42 Q14,42 14,36" fill="none" stroke="rgba(255,220,80,0.7)" stroke-width="2" stroke-linecap="round"/>
+<path d="M24,42 Q34,42 34,32 L34,26 Q34,22 30,22 L18,22 Q14,22 14,18 L14,12 Q14,6 24,6 Q34,6 34,12" fill="none" stroke="rgba(100,180,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="19" cy="13" r="2" fill="rgba(255,220,80,0.8)"/>
+<circle cx="29" cy="35" r="2" fill="rgba(100,180,255,0.8)"/>
+</svg>
+</div>
+<div class="tech-name">Python + FastAPI</div>
+<div class="tech-role">Backend-фреймворк</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- Database cylinder -->
+<ellipse cx="24" cy="12" rx="16" ry="5" fill="none" stroke="rgba(100,150,255,0.7)" stroke-width="1.5"/>
+<rect x="8" y="12" width="32" height="24" fill="none" stroke="rgba(100,150,255,0.4)" stroke-width="1"/>
+<ellipse cx="24" cy="36" rx="16" ry="5" fill="none" stroke="rgba(100,150,255,0.7)" stroke-width="1.5"/>
+<ellipse cx="24" cy="24" rx="16" ry="5" fill="none" stroke="rgba(100,150,255,0.25)" stroke-width="0.8" stroke-dasharray="3,2"/>
+</svg>
+</div>
+<div class="tech-name">PostgreSQL</div>
+<div class="tech-role">Реляционная СУБД</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- Docker whale-ish icon -->
+<rect x="8" y="20" width="32" height="18" rx="4" fill="none" stroke="rgba(100,200,255,0.6)" stroke-width="1.5"/>
+<rect x="14" y="24" width="6" height="5" rx="1" fill="rgba(100,200,255,0.4)"/>
+<rect x="22" y="24" width="6" height="5" rx="1" fill="rgba(100,200,255,0.4)"/>
+<rect x="30" y="24" width="6" height="5" rx="1" fill="rgba(100,200,255,0.4)"/>
+<path d="M8,20 Q8,14 16,14 L32,14 Q40,14 40,20" fill="none" stroke="rgba(100,200,255,0.3)" stroke-width="1"/>
+<circle cx="38" cy="16" r="4" fill="none" stroke="rgba(100,200,255,0.5)" stroke-width="1"/>
+<line x1="38" y1="10" x2="38" y2="12" stroke="rgba(100,200,255,0.5)" stroke-width="1"/>
+</svg>
+</div>
+<div class="tech-name">Docker + Render</div>
+<div class="tech-role">Деплой и контейнеры</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- SQLAlchemy ORM icon -->
+<path d="M24,8 L40,20 L40,36 L24,44 L8,36 L8,20 Z" fill="none" stroke="rgba(200,120,80,0.6)" stroke-width="1.5"/>
+<path d="M24,8 L24,44" fill="none" stroke="rgba(200,120,80,0.3)" stroke-width="0.8" stroke-dasharray="3,2"/>
+<path d="M8,20 L40,20" fill="none" stroke="rgba(200,120,80,0.3)" stroke-width="0.8" stroke-dasharray="3,2"/>
+<path d="M8,36 L40,36" fill="none" stroke="rgba(200,120,80,0.3)" stroke-width="0.8" stroke-dasharray="3,2"/>
+<circle cx="24" cy="26" r="4" fill="rgba(200,120,80,0.3)" stroke="rgba(200,120,80,0.6)" stroke-width="1"/>
+</svg>
+</div>
+<div class="tech-name">SQLAlchemy</div>
+<div class="tech-role">ORM + Alembic</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- GitHub Actions CI/CD -->
+<circle cx="24" cy="24" r="18" fill="none" stroke="rgba(180,180,180,0.4)" stroke-width="1.5"/>
+<circle cx="24" cy="14" r="3" fill="rgba(180,180,180,0.5)"/>
+<circle cx="34" cy="30" r="3" fill="rgba(180,180,180,0.5)"/>
+<circle cx="14" cy="30" r="3" fill="rgba(180,180,180,0.5)"/>
+<line x1="26.5" y1="16.5" x2="31.5" y2="27.5" stroke="rgba(180,180,180,0.4)" stroke-width="1"/>
+<line x1="21.5" y1="16.5" x2="16.5" y2="27.5" stroke="rgba(180,180,180,0.4)" stroke-width="1"/>
+<line x1="17" y1="30" x2="31" y2="30" stroke="rgba(180,180,180,0.4)" stroke-width="1"/>
+</svg>
+</div>
+<div class="tech-name">GitHub Actions</div>
+<div class="tech-role">CI/CD Pipeline</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- JWT lock icon -->
+<rect x="14" y="22" width="20" height="18" rx="3" fill="none" stroke="rgba(200,146,42,0.6)" stroke-width="1.5"/>
+<path d="M18,22 L18,16 Q18,8 24,8 Q30,8 30,16 L30,22" fill="none" stroke="rgba(200,146,42,0.5)" stroke-width="1.5"/>
+<circle cx="24" cy="31" r="3" fill="rgba(200,146,42,0.4)" stroke="rgba(200,146,42,0.6)" stroke-width="1"/>
+<line x1="24" y1="34" x2="24" y2="37" stroke="rgba(200,146,42,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+</div>
+<div class="tech-name">JWT + RBAC</div>
+<div class="tech-role">Безопасность</div>
+</div>
+<div class="tech-card reveal">
+<div class="tech-icon">
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<!-- Camunda BPMN icon -->
+<rect x="6" y="14" width="36" height="24" rx="4" fill="none" stroke="rgba(100,220,180,0.5)" stroke-width="1.5"/>
+<circle cx="14" cy="22" r="3" fill="rgba(100,220,180,0.4)" stroke="rgba(100,220,180,0.6)" stroke-width="1"/>
+<rect x="20" y="19" width="18" height="6" rx="2" fill="rgba(100,220,180,0.15)" stroke="rgba(100,220,180,0.4)" stroke-width="0.8"/>
+<circle cx="14" cy="32" r="3" fill="none" stroke="rgba(100,220,180,0.6)" stroke-width="1"/>
+<rect x="20" y="29" width="18" height="6" rx="2" fill="rgba(100,220,180,0.15)" stroke="rgba(100,220,180,0.4)" stroke-width="0.8"/>
+</svg>
+</div>
+<div class="tech-name">BPMN / Camunda</div>
+<div class="tech-role">Моделирование</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- METRICS -->
+<section id="metrics">
+<div class="container">
+<div class="reveal">
+<div class="section-label">06 — Результат</div>
+<h2 class="section-title">Ожидаемый <em>эффект</em></h2>
+<p class="section-desc" style="margin:0 auto;text-align:center">Ключевые показатели после внедрения ИС на малом предприятии кофейного бизнеса.</p>
+</div>
+<div class="metrics-grid">
+<div class="metric reveal">
+<span class="metric-num" data-target="70">0%</span>
+<span class="metric-label">Снижение ручного труда</span>
+</div>
+<div class="metric reveal">
+<span class="metric-num" data-target="3">0×</span>
+<span class="metric-label">Ускорение отчётности</span>
+</div>
+<div class="metric reveal">
+<span class="metric-num" data-target="4">0</span>
+<span class="metric-label">Бизнес-процесса автоматизировано</span>
+</div>
+<div class="metric reveal">
+<span class="metric-num" data-target="100">0%</span>
+<span class="metric-label">Данные под защитой RBAC</span>
+</div>
+</div>
+<!-- Decorative SVG coffee rings -->
+<div style="margin-top:5rem;display:flex;justify-content:center;gap:3rem;opacity:0.3">
+<svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="30" cy="30" r="20" fill="none" stroke="var(--amber)" stroke-width="0.8"/><circle cx="30" cy="30" r="13" fill="none" stroke="var(--amber)" stroke-width="0.5"/></svg>
+<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="var(--amber)" stroke-width="0.8"/></svg>
+<svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="40" cy="40" r="28" fill="none" stroke="var(--amber)" stroke-width="0.8"/><circle cx="40" cy="40" r="18" fill="none" stroke="var(--amber)" stroke-width="0.5"/><circle cx="40" cy="40" r="8" fill="rgba(200,146,42,0.15)"/></svg>
+<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="var(--amber)" stroke-width="0.8"/></svg>
+<svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="30" cy="30" r="20" fill="none" stroke="var(--amber)" stroke-width="0.8"/><circle cx="30" cy="30" r="13" fill="none" stroke="var(--amber)" stroke-width="0.5"/></svg>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="footer-logo">Кофейня «Встреча»</div>
+<p class="footer-text">Дипломная работа · ИС малого предприятия · 2026</p>
+<p class="footer-text" style="margin-top:.5rem">Разработка алгоритмов реализации бизнес-процессов</p>
+<div style="margin-top:2rem;display:flex;justify-content:center">
+<svg width="120" height="2" viewBox="0 0 120 2"><line x1="0" y1="1" x2="120" y2="1" stroke="rgba(200,146,42,0.3)" stroke-width="1"/></svg>
+</div>
+</footer>
+
+<script>
+/* ─── THREE.JS: 3D Coffee Cup ─── */
+(function(){
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 1, 5);
+camera.lookAt(0, 0, 0);
+
+// Lights
+const ambient = new THREE.AmbientLight(0x3d1a00, 1.2);
+scene.add(ambient);
+const point1 = new THREE.PointLight(0xc8922a, 3, 15);
+point1.position.set(3, 4, 3);
+scene.add(point1);
+const point2 = new THREE.PointLight(0x5a2d00, 1.5, 10);
+point2.position.set(-3, -1, 2);
+scene.add(point2);
+const rim = new THREE.DirectionalLight(0xe8b84b, 1);
+rim.position.set(-2, 2, -2);
+scene.add(rim);
+
+// Materials
+const cupMat = new THREE.MeshStandardMaterial({
+  color: 0x2d1a0a, metalness:.15, roughness:.7,
+  emissive: 0x1a0800, emissiveIntensity:.1
+});
+const rimMat = new THREE.MeshStandardMaterial({
+  color:0xc8922a, metalness:.6, roughness:.3
+});
+const coffeeMat = new THREE.MeshStandardMaterial({
+  color:0x0f0600, metalness:.05, roughness:.95,
+  emissive:0x1a0800, emissiveIntensity:.2
+});
+
+// Cup body (lathe)
+const pts = [];
+for(let i=0;i<=20;i++){
+  const t = i/20;
+  const x = 0.6 + t*0.25 + Math.sin(t*Math.PI)*.05;
+  const y = -1 + t*2;
+  pts.push(new THREE.Vector2(x, y));
+}
+const cupGeo = new THREE.LatheGeometry(pts, 64);
+const cup = new THREE.Mesh(cupGeo, cupMat);
+scene.add(cup);
+
+// Rim ring
+const rimGeo = new THREE.TorusGeometry(0.86, 0.04, 16, 64);
+const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+rimMesh.position.y = 0.98;
+scene.add(rimMesh);
+
+// Bottom ring
+const baseGeo = new THREE.TorusGeometry(0.62, 0.035, 12, 64);
+const baseMesh = new THREE.Mesh(baseGeo, rimMat);
+baseMesh.position.y = -0.98;
+scene.add(baseMesh);
+
+// Coffee surface
+const coffeeGeo = new THREE.CircleGeometry(0.82, 64);
+const coffee = new THREE.Mesh(coffeeGeo, coffeeMat);
+coffee.rotation.x = -Math.PI/2;
+coffee.position.y = 0.78;
+scene.add(coffee);
+
+// Handle
+const handleCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.86, 0.3, 0),
+  new THREE.Vector3(1.4, 0.4, 0),
+  new THREE.Vector3(1.55, 0, 0),
+  new THREE.Vector3(1.4, -0.35, 0),
+  new THREE.Vector3(0.86, -0.2, 0)
+]);
+const handleGeo = new THREE.TubeGeometry(handleCurve, 30, 0.055, 12, false);
+const handle = new THREE.Mesh(handleGeo, rimMat);
+scene.add(handle);
+
+// Saucer
+const saucerPts = [];
+for(let i=0;i<=15;i++){
+  const t = i/15;
+  const x = 0.4 + t*0.9;
+  const y = -1.08 - Math.sin(t*Math.PI)*.06;
+  saucerPts.push(new THREE.Vector2(x, y));
+}
+const saucerGeo = new THREE.LatheGeometry(saucerPts, 64);
+const saucer = new THREE.Mesh(saucerGeo, cupMat);
+scene.add(saucer);
+
+// Steam particles
+const steamGeo = new THREE.BufferGeometry();
+const steamCount = 80;
+const steamPos = new Float32Array(steamCount * 3);
+const steamVel = [];
+for(let i=0;i<steamCount;i++){
+  steamPos[i*3] = (Math.random()-.5)*.6;
+  steamPos[i*3+1] = Math.random()*2 + 0.8;
+  steamPos[i*3+2] = (Math.random()-.5)*.4;
+  steamVel.push({x:(Math.random()-.5)*.008, y:.012+Math.random()*.01, life:Math.random()});
+}
+steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPos, 3));
+const steamMat = new THREE.PointsMaterial({color:0xf5e6c8, size:.05, transparent:true, opacity:.35, sizeAttenuation:true});
+const steam = new THREE.Points(steamGeo, steamMat);
+scene.add(steam);
+
+// Particle field (background stars/coffee beans)
+const particleGeo = new THREE.BufferGeometry();
+const pCount = 300;
+const pPos = new Float32Array(pCount*3);
+for(let i=0;i<pCount;i++){
+  pPos[i*3]=(Math.random()-.5)*20;
+  pPos[i*3+1]=(Math.random()-.5)*15;
+  pPos[i*3+2]=(Math.random()-.5)*15 - 5;
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
+const pMat = new THREE.PointsMaterial({color:0xc8922a,size:.04,transparent:true,opacity:.25,sizeAttenuation:true});
+const particles = new THREE.Points(particleGeo, pMat);
+scene.add(particles);
+
+// Mouse interaction
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e=>{
+  mouseX = (e.clientX/window.innerWidth-.5)*2;
+  mouseY = -(e.clientY/window.innerHeight-.5)*2;
+});
+
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t += 0.01;
+
+  // Rotate cup gently
+  const group = [cup, rimMesh, baseMesh, handle, saucer, coffee];
+  const targetY = mouseX * .4;
+  group.forEach(m=>{
+    m.rotation.y += (targetY - m.rotation.y) * .03;
+  });
+
+  // Subtle float
+  const floatY = Math.sin(t*.5) * .06;
+  group.forEach(m=>{ m.position.y = floatY + (m===saucer ? 0 : 0); });
+  saucer.position.y = floatY;
+
+  // Steam
+  const pos = steam.geometry.attributes.position.array;
+  for(let i=0;i<steamCount;i++){
+    steamVel[i].life += .008;
+    pos[i*3] += steamVel[i].x + Math.sin(t + i)*.003;
+    pos[i*3+1] += steamVel[i].y;
+    pos[i*3+2] += Math.cos(t*.7+i)*.002;
+    if(steamVel[i].life > 1 || pos[i*3+1] > 4){
+      pos[i*3]=(Math.random()-.5)*.6;
+      pos[i*3+1]=0.8 + floatY;
+      pos[i*3+2]=(Math.random()-.5)*.4;
+      steamVel[i].life=0;
+    }
+    const fade = 1 - steamVel[i].life;
+    steamMat.opacity = .35;
+  }
+  steam.geometry.attributes.position.needsUpdate = true;
+
+  // Particle drift
+  particles.rotation.y = t * .02;
+  particles.rotation.x = Math.sin(t*.1) * .05;
+
+  // Light pulse
+  point1.intensity = 3 + Math.sin(t*.7) * .5;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+})();
+
+/* ─── PROCESS TABS ─── */
+function switchTab(idx){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+/* ─── SCROLL REVEAL ─── */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ─── COUNTER ANIMATION ─── */
+const counterObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      const suffix = el.textContent.includes('%') ? '%' : el.textContent.includes('×') ? '×' : '';
+      let current = 0;
+      const step = target/60;
+      const timer = setInterval(()=>{
+        current = Math.min(current+step, target);
+        el.textContent = Math.round(current) + suffix;
+        if(current >= target) clearInterval(timer);
+      }, 20);
+      counterObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-target]').forEach(el=>counterObs.observe(el));
+</script>
+</body>
+</html>
